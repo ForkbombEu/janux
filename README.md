@@ -93,6 +93,7 @@ Use:
 - username: `OPENCODE_SERVER_USERNAME`
 - password: `OPENCODE_SERVER_PASSWORD`
 
+If `OPENCODE_SERVER_USERNAME` is empty, the container falls back to `UI_USERNAME`, then `opencode`.
 If `OPENCODE_SERVER_PASSWORD` is empty, the container falls back to `UI_PASSWORD`.
 
 ## Common Commands

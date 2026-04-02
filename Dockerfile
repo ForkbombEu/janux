@@ -1,7 +1,7 @@
 FROM node:22-bookworm
 
 ENV DEBIAN_FRONTEND=noninteractive \
-    PATH="/root/.bun/bin:/root/.local/bin:${PATH}" \
+    PATH="/root/.opencode/bin:/root/.bun/bin:/root/.local/bin:${PATH}" \
     PLAYWRIGHT_BROWSERS_PATH=/ms-playwright \
     OPENCODE_CONFIG_DIR=/root/.config/opencode \
     OPENCODE_DATA_DIR=/root/.local/share/opencode \
@@ -72,8 +72,16 @@ if [ -z "${auth_password}" ]; then
 fi
 
 export OPENCODE_SERVER_PASSWORD="${auth_password}"
-export OPENCODE_SERVER_USERNAME="${OPENCODE_SERVER_USERNAME:-opencode}"
+export OPENCODE_SERVER_USERNAME="${OPENCODE_SERVER_USERNAME:-${UI_USERNAME:-opencode}}"
 export OPENCODE_PORT="${OPENCODE_PORT:-4096}"
+opencode_bin="${OPENCODE_BIN:-$(command -v opencode || true)}"
+if [ -z "${opencode_bin}" ] && [ -x /root/.opencode/bin/opencode ]; then
+  opencode_bin=/root/.opencode/bin/opencode
+fi
+if [ -z "${opencode_bin}" ]; then
+  echo "OpenCode binary not found. Expected opencode on PATH or /root/.opencode/bin/opencode." >&2
+  exit 1
+fi
 
 cat >"${OPENCODE_CONFIG_DIR:-/root/.config/opencode}/opencode.json" <<'JSON'
 {
@@ -142,7 +150,7 @@ cat >"${OPENCODE_CONFIG_DIR:-/root/.config/opencode}/opencode.json" <<'JSON'
 }
 JSON
 
-exec opencode web --hostname 0.0.0.0 --port "${OPENCODE_PORT}"
+exec "${opencode_bin}" web --hostname 0.0.0.0 --port "${OPENCODE_PORT}"
 EOF
 
 RUN chmod +x /usr/local/bin/start-opencode
